@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Football Penalty Pro</title>
+<style>
+body{
+  font-family:Arial,sans-serif;
+  background:#0f172a;
+  color:#fff;
+  text-align:center;
+  margin:0;
+}
+h1{margin:10px;}
+#topbar{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin:10px;
+  font-size:20px;
+}
+#field{
+  width:800px;
+  max-width:95%;
+  height:450px;
+  margin:auto;
+  background:#1f9d3a;
+  border:5px solid #fff;
+  position:relative;
+  overflow:hidden;
+}
+#goal{
+  width:300px;
+  height:90px;
+  border:6px solid #fff;
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+}
+#goalkeeper{
+  width:70px;
+  height:70px;
+  background:red;
+  position:absolute;
+  top:20px;
+  left:365px;
+  border-radius:10px;
+}
+#ball{
+  width:35px;
+  height:35px;
+  background:#fff;
+  border-radius:50%;
+  position:absolute;
+  bottom:20px;
+  left:382px;
+}
+.controls button{
+  padding:12px 20px;
+  margin:5px;
+  font-size:16px;
+  cursor:pointer;
+}
+#message{
+  font-size:22px;
+  margin:15px;
+}
+</style>
+</head>
+<body>
+
+<h1>⚽ Football Penalty Pro</h1>
+
+<div id="topbar">
+  <div>Goals: <span id="goals">0</span></div>
+  <div>Timer: <span id="timer">60</span>s</div>
+  <div>
+    Level:
+    <select id="level">
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+</div>
+
+<div id="field">
+  <div id="goal"></div>
+  <div id="goalkeeper"></div>
+  <div id="ball"></div>
+</div>
+
+<div class="controls">
+  <button onclick="shoot('left')">⬅ Left</button>
+  <button onclick="shoot('center')">⬆ Center</button>
+  <button onclick="shoot('right')">➡ Right</button>
+  <button onclick="restartGame()">🔄 Restart</button>
+</div>
+
+<div id="message">Kick the ball!</div>
+
+<script>
+let goals = 0;
+let timeLeft = 60;
+let gameOver = false;
+
+const timerDisplay = document.getElementById("timer");
+
+const countdown = setInterval(()=>{
+  if(gameOver) return;
+  timeLeft--;
+  timerDisplay.textContent = timeLeft;
+
+  if(timeLeft <= 0){
+    gameOver = true;
+    document.getElementById("message").innerHTML =
+      "⏰ Game Over! Goals: " + goals;
+  }
+},1000);
+
+function shoot(direction){
+  if(gameOver) return;
+
+  const level = document.getElementById("level").value;
+  const keeper = document.getElementById("goalkeeper");
+  const ball = document.getElementById("ball");
+  const msg = document.getElementById("message");
+
+  let choices = ["left","center","right"];
+  let keeperMove;
+
+  if(level==="easy"){
+    keeperMove = choices[Math.floor(Math.random()*3)];
+  }else if(level==="medium"){
+    keeperMove = Math.random()<0.45
+      ? direction
+      : choices[Math.floor(Math.random()*3)];
+  }else{
+    keeperMove = Math.random()<0.70
+      ? direction
+      : choices[Math.floor(Math.random()*3)];
+  }
+
+  if(keeperMove==="left") keeper.style.left="280px";
+  if(keeperMove==="center") keeper.style.left="365px";
+  if(keeperMove==="right") keeper.style.left="450px";
+
+  ball.style.transition="1s";
+
+  if(direction==="left") ball.style.left="300px";
+  if(direction==="center") ball.style.left="382px";
+  if(direction==="right") ball.style.left="470px";
+
+  ball.style.top="70px";
+
+  setTimeout(()=>{
+    if(direction===keeperMove){
+      msg.innerHTML="🧤 Saved!";
+    }else{
+      goals++;
+      document.getElementById("goals").textContent=goals;
+      msg.innerHTML="⚽ GOOOOAL!";
+    }
+
+    ball.style.transition="0s";
+    ball.style.left="382px";
+    ball.style.top="";
+    ball.style.bottom="20px";
+  },1000);
+}
+
+function restartGame(){
+  goals = 0;
+  timeLeft = 60;
+  gameOver = false;
+  document.getElementById("goals").textContent = 0;
+  document.getElementById("timer").textContent = 60;
+  document.getElementById("message").innerHTML =
+    "New Game Started!";
+}
+</script>
+
+</body>
+</html>
